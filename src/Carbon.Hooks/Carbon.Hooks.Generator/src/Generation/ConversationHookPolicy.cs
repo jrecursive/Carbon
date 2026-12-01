@@ -25,7 +25,7 @@ internal static partial class HookPolicies
 
         body.AppendLine("""
 public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator, MethodBase method) {
-    if (method.Module.ModuleVersionId.ToString() != "79523ace-2153-4064-8cf9-fa740a04b01b")
+    if (method.Module.ModuleVersionId.ToString() != "bc389512-4117-40d1-9351-6ad2129cdb83")
         throw new InvalidOperationException("Unreviewed native NPC conversation module.");
     VerifyNative(method);
     var il = new List<CodeInstruction>(instructions);
