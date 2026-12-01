@@ -15,6 +15,7 @@
     "OnBonusItemDropped [patch 4]",
     "OnBonusItemDropped [patch 5]",
     "OnCentralizedBanCheck",
+    "OnClanLogoChanged [patch]",
     "OnCorpsePopulate",
     "OnCorpsePopulate [Rust.Ai.Gen2.State_Dead]",
     "OnCorpsePopulate [Rust.Ai.Gen2.State_Dead] [Patch]",

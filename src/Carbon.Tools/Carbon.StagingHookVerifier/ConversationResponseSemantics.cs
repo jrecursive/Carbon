@@ -52,7 +52,7 @@ internal static class ConversationResponseSemantics
     {
         read ??= method => PatchProcessor.GetOriginalInstructions(method, out _);
         Require(method.DeclaringType?.FullName == "NPCTalking" && method.Name == "HandleResponse" &&
-            method.Module.ModuleVersionId.ToString() == "d49eb2a7-6812-4cba-aca8-e36577de4e28" &&
+            method.Module.ModuleVersionId.ToString() == "79523ace-2153-4064-8cf9-fa740a04b01b" &&
             method.GetParameters().Select(p => p.ParameterType.FullName).SequenceEqual(new[] {
                 "BasePlayer", "System.Int32", "System.Int32", "System.UInt32", "System.UInt32", "NetworkableId" }),
             "Conversation hooks must retain the reviewed NPC typed response entrypoint.");

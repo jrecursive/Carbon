@@ -16,6 +16,16 @@ production or silently assume an official build includes a fork fix.
 
 ## Retained deviations
 
+December 1 staging build `27058585` uses Carbon `2.3.1550` and the staging OPJ
+`a1a0b852c1fba57c8f7e6cd82cf0b332bdd1f92e72e3acc9d521117ce26f3baa`.
+Upstream retires the auxiliary `OnClanLogoChanged [patch]` transformer because
+its removal at instruction 66 breaks the stack after the primary hook runs.
+The primary hook is generated. The reviewed source produced 818 definitions
+with 46 expected skips and zero generation failures. All 800 dynamic install
+checks passed on the built and installed managed trees. The five conversation
+methods retain November's normalized bodies. The module pin tracks the new
+assembly. HookCaller uses November's leased argument buffer and upstream timing.
+
 - Rust build `26270245` replaces the CRC-keyed FileStorage API with native
   entity/part slots. ImageDatabase uses `StoreByCrc` and the same CRC as part for
   its shared CommunityEntity images, while reads/removals name that exact slot.
