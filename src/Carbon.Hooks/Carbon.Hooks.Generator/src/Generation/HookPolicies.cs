@@ -55,7 +55,6 @@ internal static partial class HookPolicies
 		{
 			WarnOnPolicyHashDrift(hook, OnClanCreatedKnownMsilHash, nameof(TryGenerateOnClanCreatedAsyncSuccessRetargetPolicy));
 		}
-
 		if (MatchesOnClanLogoChangedPatchDependencyPolicy(hook))
 		{
 			WarnOnPolicyHashDrift(hook, OnClanLogoChangedPatchKnownMsilHash, nameof(MatchesOnClanLogoChangedPatchDependencyPolicy));
