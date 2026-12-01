@@ -26,6 +26,8 @@ checks passed on the built and installed managed trees. The five conversation
 methods retain November's normalized bodies. The module pin tracks the new
 assembly. HookCaller uses November's leased argument buffer and upstream timing.
 
+December 1 build `27063922` and Carbon staging `2.3.1551` superseded that morning's build. The complete Assembly-CSharp images match after neutralizing the PE timestamp, CLI MVID and PDB debug identities. Generated conversation checks now bind the new module. The official Carbon update refreshes automatic hook subscriptions and changes profiler build tooling.
+
 The same day Steam published `27060855`. Ten managed reference DLLs and the
 depot manifest changed. All 32 selected native hook/binding methods and all
 21 navigator lifecycle selections match the earlier December build. The new
