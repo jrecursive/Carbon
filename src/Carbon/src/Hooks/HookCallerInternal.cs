@@ -260,68 +260,64 @@ public class HookCallerInternal : HookCallerCommon
 					}
 				}
 
-				if (args != null && !SequenceEqual(hook.Parameters, args))
+				try
+				{
+					if (args != null && !SequenceEqual(hook.Parameters, args)) return null;
+					var result2 = (object)default;
+					var isHookTimeTracked = IsHookTimeTracked(hookable);
+					var startTimestamp = isHookTimeTracked ? Stopwatch.GetTimestamp() : 0L;
+					var startGcCount = isHookTimeTracked ? CurrentGcCount : 0;
+					var memory = HookMemory.Begin();
+					var totalMemory = 0L;
+
+					try
+					{
+						result2 = hook.Method.Invoke(hookable, args);
+					}
+					catch (Exception ex)
+					{
+						var exception = ex.InnerException ?? ex;
+						var readableHook = HookStringPool.GetOrAdd(hookId);
+						Carbon.Logger.Error($"Failed to call hook '{readableHook}' on plugin '{hookable.Name} v{hookable.Version}'", exception);
+					}
+					finally
+					{
+						totalMemory = HookMemory.End(memory);
+					}
+
+					var afterHookTime = isHookTimeTracked ? GetHookTime(hookable, startTimestamp, startGcCount) : TimeSpan.Zero;
+					var afterHookTimeMs = afterHookTime.TotalMilliseconds;
+					var hasGcCollected = afterHookTimeMs > 100 && startGcCount != CurrentGcCount;
+
+					hook?.OnFired(hookable, afterHookTime, totalMemory);
+
+					if (afterHookTimeMs > 100)
+					{
+						if (hookable is Plugin basePlugin && !basePlugin.IsCorePlugin)
+						{
+							var readableHook = HookStringPool.GetOrAdd(hookId);
+							Carbon.Logger.Warn($" {hookable.ToPrettyString()} hook '{readableHook}' took longer than 100ms [{afterHookTimeMs:0}ms]{(hasGcCollected ? " [GC]" : string.Empty)}");
+
+							var wasLagSpike = afterHookTimeMs >= Community.Runtime.Config.Debugging.HookLagSpikeThreshold;
+
+							if (wasLagSpike)
+							{
+								hook.OnLagSpike(hookable);
+							}
+
+							Analytics.plugin_time_warn(readableHook, basePlugin, afterHookTimeMs, totalMemory, wasLagSpike, hook, hasGcCollected);
+						}
+					}
+
+					return result2;
+				}
+				finally
 				{
 					if (hasRescaledBuffer)
 					{
 						HookCaller.Caller.ReturnBuffer(args);
 					}
-
-					return null;
 				}
-
-				var result2 = (object)default;
-				var isHookTimeTracked = IsHookTimeTracked(hookable);
-				var startTimestamp = isHookTimeTracked ? Stopwatch.GetTimestamp() : 0L;
-				var startGcCount = isHookTimeTracked ? CurrentGcCount : 0;
-				var memory = HookMemory.Begin();
-				var totalMemory = 0L;
-
-				try
-				{
-					result2 = hook.Method.Invoke(hookable, args);
-				}
-				catch (Exception ex)
-				{
-					var exception = ex.InnerException ?? ex;
-					var readableHook = HookStringPool.GetOrAdd(hookId);
-					Carbon.Logger.Error($"Failed to call hook '{readableHook}' on plugin '{hookable.Name} v{hookable.Version}'", exception);
-				}
-				finally
-				{
-					totalMemory = HookMemory.End(memory);
-				}
-
-				var afterHookTime = isHookTimeTracked ? GetHookTime(hookable, startTimestamp, startGcCount) : TimeSpan.Zero;
-				var afterHookTimeMs = afterHookTime.TotalMilliseconds;
-				var hasGcCollected = afterHookTimeMs > 100 && startGcCount != CurrentGcCount;
-
-				hook?.OnFired(hookable, afterHookTime, totalMemory);
-
-				if (afterHookTimeMs > 100)
-				{
-					if (hookable is Plugin basePlugin && !basePlugin.IsCorePlugin)
-					{
-						var readableHook = HookStringPool.GetOrAdd(hookId);
-						Carbon.Logger.Warn($" {hookable.ToPrettyString()} hook '{readableHook}' took longer than 100ms [{afterHookTimeMs:0}ms]{(hasGcCollected ? " [GC]" : string.Empty)}");
-
-						var wasLagSpike = afterHookTimeMs >= Community.Runtime.Config.Debugging.HookLagSpikeThreshold;
-
-						if (wasLagSpike)
-						{
-							hook.OnLagSpike(hookable);
-						}
-
-						Analytics.plugin_time_warn(readableHook, basePlugin, afterHookTimeMs, totalMemory, wasLagSpike, hook, hasGcCollected);
-					}
-				}
-
-				if (hasRescaledBuffer)
-				{
-					HookCaller.Caller.ReturnBuffer(args);
-				}
-
-				return result2;
 			}
 		}
 
